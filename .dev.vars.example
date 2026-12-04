@@ -1,0 +1,6 @@
+# ローカル開発用（.dev.vars にコピーして値を入れる。.dev.vars はコミットしない）
+PUBLIC_URL=http://localhost:8787
+ALIEXPRESS_APP_KEY=
+ALIEXPRESS_APP_SECRET=
+ALIEXPRESS_TRACKING_ID=
+LOGIN_PASSWORD=

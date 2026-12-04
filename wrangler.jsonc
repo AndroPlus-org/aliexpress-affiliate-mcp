@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "aliexpress-affiliate-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // global_fetch_strictly_public: Client ID Metadata Document（CIMD）取得時のSSRF対策
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "kv_namespaces": [
+    // `npx wrangler kv namespace create OAUTH_KV` で作成したIDに置き換える
+    { "binding": "OAUTH_KV", "id": "REPLACE_WITH_KV_NAMESPACE_ID" }
+  ],
+  "vars": {
+    // デプロイ後のURL（例: https://aliexpress-affiliate-mcp.<あなたのサブドメイン>.workers.dev）
+    "PUBLIC_URL": "https://aliexpress-affiliate-mcp.REPLACE.workers.dev",
+    "DEFAULT_CURRENCY": "JPY",
+    "DEFAULT_LANGUAGE": "JA",
+    "DEFAULT_SHIP_TO": "JP"
+  },
+  // シークレット（wrangler secret put で登録）:
+  //   ALIEXPRESS_APP_KEY / ALIEXPRESS_APP_SECRET / ALIEXPRESS_TRACKING_ID / LOGIN_PASSWORD
+  "observability": { "enabled": true }
+}

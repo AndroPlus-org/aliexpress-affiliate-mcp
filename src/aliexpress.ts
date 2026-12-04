@@ -181,6 +181,27 @@ export function extractProducts(result: any): any[] {
   return Array.isArray(p) ? p : [p];
 }
 
+/**
+ * 価格フィルタ用に、通貨の最小単位へ直す（USD 12.5 → 1250、JPY 1500 → 1500）。
+ * 実APIで確認: USDはセント、JPYは円そのままで解釈される
+ */
+export function toMinorUnits(amount: number, currency: string): number {
+  let digits = 2;
+  try {
+    digits = new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2;
+  } catch {
+    // 不明な通貨コードは2桁とみなす
+  }
+  return Math.round(amount * 10 ** digits);
+}
+
+/** 注文APIの金額はセント（settled_currency の最小単位×100）で返るので、通貨単位に直す */
+function fromCents(v: any): number | undefined {
+  if (v == null || v === "") return undefined;
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.round(n) / 100 : undefined;
+}
+
 export function slimOrder(o: any) {
   return dropEmpty({
     order_id: o.order_id != null ? String(o.order_id) : undefined,
@@ -189,11 +210,11 @@ export function slimOrder(o: any) {
     product_id: o.product_id != null ? String(o.product_id) : undefined,
     product_title: o.product_title,
     product_count: o.product_count,
-    paid_amount: o.paid_amount,
-    finished_amount: o.finished_amount,
+    paid_amount: fromCents(o.paid_amount),
+    finished_amount: fromCents(o.finished_amount),
     commission_rate: o.commission_rate,
-    estimated_paid_commission: o.estimated_paid_commission,
-    estimated_finished_commission: o.estimated_finished_commission,
+    estimated_paid_commission: fromCents(o.estimated_paid_commission),
+    estimated_finished_commission: fromCents(o.estimated_finished_commission),
     currency: o.settled_currency,
     is_hot_product: o.is_hot_product,
     is_new_buyer: o.is_new_buyer,

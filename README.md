@@ -90,8 +90,10 @@ npm run typecheck
 
 ## 注意点・本番で確認すること
 
-- **実際のAPIでの動作は未確認です。** 開発環境からAliExpressへ接続できなかったため、署名方式は公開SDK（ae_sdk）の実装（`/sync`、`sign_method=sha256`、キー昇順に連結してHMAC-SHA256、大文字の16進）に合わせ、テストはモックで行いました。デプロイしたら、最初に `list_categories` を呼んで疎通を確認してください。`IncompleteSignature` が返る場合は署名まわりを見直します。
-- 価格フィルタ（`min_price` / `max_price`）はAPIの仕様が「セント単位」なので、内部で100倍して送っています。円で指定したときの挙動は実際に試して確かめてください。
+- デプロイしたら、最初に `list_categories` を呼んで疎通を確認してください。
+- `hot_products`（hotproduct.query）は、アプリにこのAPIの権限がないと `InsufficientPermission` になります。必要ならOpen Platformで権限を申請してください。
+- `list_orders` の金額はAPIがセント単位で返すため、通貨単位（通常USD）に直して返しています。
+- 価格フィルタ（`min_price` / `max_price`）は表示通貨の単位で指定します。APIへは通貨の最小単位（USDならセント、JPYなら円）に直して送っています。
 - `refresh_links` と `resolve_url` で短縮リンクを展開すると、リンク先へのアクセスが1回発生します。成果には影響しませんが、クリック数に計上される可能性があります。
 - `list_orders` の期間は、AliExpress側の太平洋時間で解釈されます。
 - ログインに15分間で10回失敗すると、そのIPからの試行をロックします。

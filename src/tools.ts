@@ -8,6 +8,7 @@ import {
   extractProducts,
   slimOrder,
   slimProduct,
+  toMinorUnits,
 } from "./aliexpress";
 import { canonicalItemUrl, isAliExpressUrl, resolveAliExpressUrl } from "./urls";
 
@@ -203,9 +204,9 @@ export function createServer(env: Env) {
         const result = await callAffiliateApi(c, "aliexpress.affiliate.product.query", {
           keywords: a.keywords,
           category_ids: a.category_ids?.join(","),
-          // APIの価格フィルタは「セント（最小通貨単位×100）」指定
-          min_sale_price: a.min_price != null ? Math.round(a.min_price * 100) : undefined,
-          max_sale_price: a.max_price != null ? Math.round(a.max_price * 100) : undefined,
+          // APIの価格フィルタは表示通貨の最小単位（USDならセント、JPYなら円）で指定
+          min_sale_price: a.min_price != null ? toMinorUnits(a.min_price, locale(c, a).target_currency) : undefined,
+          max_sale_price: a.max_price != null ? toMinorUnits(a.max_price, locale(c, a).target_currency) : undefined,
           sort: a.sort,
           delivery_days: a.delivery_days,
           page_no: a.page,
@@ -411,7 +412,7 @@ export function createServer(env: Env) {
       title: "注文・報酬レポート",
       description:
         "アフィリエイト経由の注文と見込み報酬を期間で取得する。期間はAliExpress側の太平洋時間（PST/PDT）で解釈される。" +
-        "同じ期間の合計（注文額・見込み報酬）も返す。",
+        "同じ期間の合計（注文額・見込み報酬）も返す。金額は currency（通常USD）の通貨単位。",
       inputSchema: z.object({
         start: z.string().describe("開始日時 'YYYY-MM-DD' または 'YYYY-MM-DD HH:mm:ss'"),
         end: z.string().describe("終了日時 'YYYY-MM-DD' または 'YYYY-MM-DD HH:mm:ss'"),

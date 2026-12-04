@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { buildSignBase, callAffiliateApi, sign, slimProduct, extractProducts } from "../src/aliexpress";
+import { buildSignBase, callAffiliateApi, sign, slimProduct, extractProducts, slimOrder, toMinorUnits } from "../src/aliexpress";
 import { extractProductId, resolveAliExpressUrl } from "../src/urls";
 
 const cfg = {
@@ -127,5 +127,30 @@ describe("URLから商品ID", () => {
     const r = await resolveAliExpressUrl("https://example.com/foo", fakeFetch);
     expect(called).toBe(false);
     expect(r.error).toBeTruthy();
+  });
+});
+
+describe("注文の整形", () => {
+  it("セント単位の金額を通貨単位に直す", () => {
+    const o = slimOrder({
+      order_id: 1,
+      paid_amount: "630",
+      finished_amount: 0,
+      estimated_paid_commission: 81,
+      settled_currency: "USD",
+    });
+    expect(o.paid_amount).toBe(6.3);
+    expect(o.finished_amount).toBe(0);
+    expect(o.estimated_paid_commission).toBe(0.81);
+    expect(o.estimated_finished_commission).toBeUndefined();
+    expect(o.currency).toBe("USD");
+  });
+});
+
+describe("価格フィルタの単位", () => {
+  it("通貨の小数桁に合わせて最小単位に直す", () => {
+    expect(toMinorUnits(12.5, "USD")).toBe(1250);
+    expect(toMinorUnits(1500, "JPY")).toBe(1500);
+    expect(toMinorUnits(3, "XXX1")).toBe(300);
   });
 });
